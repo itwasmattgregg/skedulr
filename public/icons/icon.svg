@@ -1,6 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0f6b5c"/>
-  <rect x="72" y="72" width="368" height="368" rx="64" fill="#f0b429"/>
-  <circle cx="256" cy="256" r="110" fill="#0f6b5c"/>
-  <text x="256" y="292" text-anchor="middle" font-family="Georgia, serif" font-size="140" font-weight="700" fill="#f0b429">S</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0f6b5c"/>
+  <!-- five day columns -->
+  <rect x="72" y="112" width="56" height="288" rx="20" fill="#c8e6df"/>
+  <rect x="148" y="112" width="56" height="288" rx="20" fill="#f0b429"/>
+  <rect x="224" y="112" width="56" height="288" rx="20" fill="#c8e6df"/>
+  <rect x="300" y="112" width="56" height="288" rx="20" fill="#c8e6df"/>
+  <rect x="376" y="112" width="56" height="288" rx="20" fill="#c8e6df"/>
+  <!-- blocks on selected day -->
+  <rect x="160" y="148" width="32" height="32" rx="8" fill="#0f6b5c"/>
+  <rect x="160" y="216" width="32" height="32" rx="8" fill="#0f6b5c"/>
+  <rect x="160" y="284" width="32" height="32" rx="8" fill="#0a4f44"/>
+  <rect x="160" y="352" width="32" height="32" rx="8" fill="#0f6b5c" opacity="0.55"/>
 </svg>

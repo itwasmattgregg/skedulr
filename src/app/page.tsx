@@ -1,4 +1,41 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+const title = "Skedulr — Kids pick their week. Seats update live.";
+const description =
+  "A demo scheduling app for schools where students build their own week on iPads — live seat claiming, teacher offerings, and flexible school rules.";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: title,
+  },
+  description,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Skedulr",
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Skedulr — student-driven weekly class scheduling",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og.png"],
+  },
+};
 
 export default function HomePage() {
   return (
@@ -37,6 +74,19 @@ export default function HomePage() {
             Staff sign in
           </Link>
         </div>
+        <p className="mt-8 max-w-lg text-sm leading-relaxed text-[var(--muted)]">
+          This is a demo only. If you&apos;re interested in having me build
+          something like this for you, please{" "}
+          <a
+            href="https://www.codegregg.com/#contact"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--brand)] underline-offset-2 hover:underline"
+          >
+            reach out here
+          </a>
+          .
+        </p>
       </div>
     </main>
   );

@@ -15,8 +15,15 @@ const body = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "Skedulr",
-  description: "Students choose their week — live seats, school rules, iPad-ready.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  ),
+  title: {
+    default: "Skedulr",
+    template: "%s · Skedulr",
+  },
+  description:
+    "Students choose their week — live seats, school rules, iPad-ready.",
   applicationName: "Skedulr",
   appleWebApp: {
     capable: true,
@@ -24,6 +31,10 @@ export const metadata: Metadata = {
     title: "Skedulr",
   },
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/icon-192.png" }],
+  },
 };
 
 export const viewport: Viewport = {

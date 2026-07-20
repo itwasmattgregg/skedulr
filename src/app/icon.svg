@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="#0f6b5c"/>
+  <!-- week strip: five day cells, selected day in gold -->
+  <rect x="5" y="8" width="3.6" height="16" rx="1.2" fill="#c8e6df"/>
+  <rect x="9.8" y="8" width="3.6" height="16" rx="1.2" fill="#f0b429"/>
+  <rect x="14.6" y="8" width="3.6" height="16" rx="1.2" fill="#c8e6df"/>
+  <rect x="19.4" y="8" width="3.6" height="16" rx="1.2" fill="#c8e6df"/>
+  <rect x="24.2" y="8" width="3.6" height="16" rx="1.2" fill="#c8e6df"/>
+  <!-- block markers on selected day -->
+  <rect x="10.5" y="10.5" width="2.2" height="2.2" rx="0.5" fill="#0f6b5c"/>
+  <rect x="10.5" y="14.9" width="2.2" height="2.2" rx="0.5" fill="#0f6b5c"/>
+  <rect x="10.5" y="19.3" width="2.2" height="2.2" rx="0.5" fill="#0a4f44"/>
+</svg>
