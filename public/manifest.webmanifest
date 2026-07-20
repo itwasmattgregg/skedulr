@@ -1,0 +1,24 @@
+{
+  "name": "Skedulr",
+  "short_name": "Skedulr",
+  "description": "Student-driven weekly class scheduling",
+  "start_url": "/student-login",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#e8f1ef",
+  "theme_color": "#0f6b5c",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
