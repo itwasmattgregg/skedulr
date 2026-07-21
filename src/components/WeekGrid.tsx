@@ -22,6 +22,11 @@ function slotKey(day: number, blockId: string): SlotKey {
   return `${day}:${blockId}`;
 }
 
+/** Seat pool key: capacity applies per offering meeting (day + block), not week-wide. */
+function seatPoolKey(offeringId: string, day: number, blockId: string): string {
+  return `${offeringId}:${day}:${blockId}`;
+}
+
 type ClaimResult = {
   enrollment: Enrollment;
   seats_taken: number;
@@ -83,7 +88,7 @@ export function WeekGrid() {
   const [busy, setBusy] = useState(false);
   const [claimingId, setClaimingId] = useState<string | null>(null);
   const [live, setLive] = useState(false);
-  const [pulseOfferingId, setPulseOfferingId] = useState<string | null>(null);
+  const [pulseSeatKey, setPulseSeatKey] = useState<string | null>(null);
 
   const studentIdRef = useRef<string | null>(null);
   const weekIdRef = useRef<string | null>(null);
@@ -114,7 +119,8 @@ export function WeekGrid() {
   const seatCounts = useMemo(() => {
     const c = new Map<string, number>();
     for (const e of allEnrollments) {
-      c.set(e.offering_id, (c.get(e.offering_id) || 0) + 1);
+      const k = seatPoolKey(e.offering_id, e.day_of_week, e.time_block_id);
+      c.set(k, (c.get(k) || 0) + 1);
     }
     return c;
   }, [allEnrollments]);
@@ -281,13 +287,15 @@ export function WeekGrid() {
             }
           }
 
-          const pulseId =
-            newRow?.offering_id ||
-            (oldRow as Enrollment | undefined)?.offering_id ||
-            null;
-          if (pulseId) {
-            setPulseOfferingId(pulseId);
-            window.setTimeout(() => setPulseOfferingId(null), 600);
+          const pulseRow = newRow || oldRow;
+          if (pulseRow?.offering_id) {
+            const key = seatPoolKey(
+              pulseRow.offering_id,
+              pulseRow.day_of_week,
+              pulseRow.time_block_id,
+            );
+            setPulseSeatKey(key);
+            window.setTimeout(() => setPulseSeatKey(null), 600);
           }
 
           scheduleReconcile();
@@ -315,12 +323,12 @@ export function WeekGrid() {
         .filter((o) => meetingOfferingIds.has(o.id))
         .slice()
         .sort((a, b) => {
-          const aFull = (seatCounts.get(a.id) || 0) >= a.capacity ? 1 : 0;
-          const bFull = (seatCounts.get(b.id) || 0) >= b.capacity ? 1 : 0;
+          const aTaken = seatCounts.get(seatPoolKey(a.id, day, blockId)) || 0;
+          const bTaken = seatCounts.get(seatPoolKey(b.id, day, blockId)) || 0;
+          const aFull = aTaken >= a.capacity ? 1 : 0;
+          const bFull = bTaken >= b.capacity ? 1 : 0;
           if (aFull !== bFull) return aFull - bFull;
-          const aLeft = a.capacity - (seatCounts.get(a.id) || 0);
-          const bLeft = b.capacity - (seatCounts.get(b.id) || 0);
-          return bLeft - aLeft;
+          return b.capacity - bTaken - (a.capacity - aTaken);
         });
     },
     [meetings, offerings, seatCounts],
@@ -331,7 +339,8 @@ export function WeekGrid() {
     const offering = offeringsById.get(offeringId);
     if (!offering) return;
 
-    const taken = seatCounts.get(offeringId) || 0;
+    const taken =
+      seatCounts.get(seatPoolKey(offeringId, day, blockId)) || 0;
     const current =
       myBySlot.get(slotKey(day, blockId))?.offering_id === offeringId;
     if (taken >= offering.capacity && !current) {
@@ -518,11 +527,20 @@ export function WeekGrid() {
                     ? offeringsById.get(mine.offering_id)
                     : null;
                   const available = optionsForSlot(day, block.id).filter(
-                    (o) => (seatCounts.get(o.id) || 0) < o.capacity,
+                    (o) =>
+                      (seatCounts.get(seatPoolKey(o.id, day, block.id)) ||
+                        0) < o.capacity,
                   ).length;
                   const isStudy = offering?.type === "study_hour";
+                  const takenHere = offering
+                    ? seatCounts.get(
+                        seatPoolKey(offering.id, day, block.id),
+                      ) || 0
+                    : 0;
                   const pulsing =
-                    offering && pulseOfferingId === offering.id;
+                    offering &&
+                    pulseSeatKey ===
+                      seatPoolKey(offering.id, day, block.id);
                   return (
                     <button
                       key={`${day}-${block.id}`}
@@ -545,11 +563,10 @@ export function WeekGrid() {
                           <p className="mt-1 text-[10px] uppercase tracking-wide text-[var(--muted)] tabular-nums transition-all">
                             {isStudy ? "Study" : "Class"} ·{" "}
                             <span
-                              key={`${offering.id}-${seatCounts.get(offering.id) || 0}`}
+                              key={`${offering.id}-${day}-${block.id}-${takenHere}`}
                               className="inline-block animate-[fadeUp_0.35s_ease]"
                             >
-                              {seatCounts.get(offering.id) || 0}/
-                              {offering.capacity}
+                              {takenHere}/{offering.capacity}
                             </span>
                           </p>
                         </>
@@ -591,13 +608,19 @@ export function WeekGrid() {
             </p>
             <ul className="mt-4 space-y-2">
               {optionsForSlot(picker.day, picker.blockId).map((o) => {
-                const taken = seatCounts.get(o.id) || 0;
+                const taken =
+                  seatCounts.get(
+                    seatPoolKey(o.id, picker.day, picker.blockId),
+                  ) || 0;
                 const full = taken >= o.capacity;
                 const seatsLeft = Math.max(0, o.capacity - taken);
                 const current =
                   myBySlot.get(slotKey(picker.day, picker.blockId))
                     ?.offering_id === o.id;
                 const isClaiming = claimingId === o.id;
+                const pulsing =
+                  pulseSeatKey ===
+                  seatPoolKey(o.id, picker.day, picker.blockId);
                 return (
                   <li key={o.id}>
                     <button
@@ -611,9 +634,7 @@ export function WeekGrid() {
                           ? "border-[var(--brand)] bg-[var(--class)]"
                           : "border-[var(--line)] hover:border-[var(--brand)]"
                       } ${
-                        pulseOfferingId === o.id
-                          ? "ring-2 ring-[var(--accent)]"
-                          : ""
+                        pulsing ? "ring-2 ring-[var(--accent)]" : ""
                       } disabled:opacity-50`}
                     >
                       <span>
