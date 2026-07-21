@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
+import { DEMO_STAFF } from "@/lib/demo-accounts";
 
 export default function StaffLoginPage() {
   const router = useRouter();
@@ -11,6 +12,12 @@ export default function StaffLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  function fillDemo(account: (typeof DEMO_STAFF)[number]) {
+    setEmail(account.email);
+    setPassword(account.password);
+    setError(null);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,6 +86,28 @@ export default function StaffLoginPage() {
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        <div className="mt-8 border-t border-[var(--line)] pt-6">
+          <p className="text-sm font-medium text-[var(--ink)]">
+            Try a demo account
+          </p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Click a role to fill the form, then sign in.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+            {DEMO_STAFF.map((account) => (
+              <li key={account.email}>
+                <button
+                  type="button"
+                  onClick={() => fillDemo(account)}
+                  className="text-sm font-medium text-[var(--brand)] underline-offset-2 hover:underline"
+                >
+                  {account.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
           Student?{" "}
