@@ -154,8 +154,8 @@ export default function OfferingsPage() {
                 <p className="font-semibold">
                   {o.title}{" "}
                   <span className="text-sm font-normal text-[var(--muted)]">
-                    · {o.type === "study_hour" ? "Study hour" : "Class"} · cap{" "}
-                    {o.capacity}
+                    · {o.type === "study_hour" ? "Study hour" : "Class"} ·{" "}
+                    {o.capacity}/block
                     {!o.active && " · inactive"}
                   </span>
                 </p>
