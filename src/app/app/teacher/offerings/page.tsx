@@ -209,13 +209,14 @@ export default function OfferingsPage() {
             </select>
           </label>
           <label className="text-sm">
-            Capacity{" "}
+            Seats / block{" "}
             <input
               type="number"
               min={1}
               value={capacity}
               onChange={(e) => setCapacity(Number(e.target.value))}
               className="ml-1 w-20 rounded-lg border border-[var(--line)] px-2 py-1"
+              title="Capacity applies to each meeting time separately"
             />
           </label>
           <label className="text-sm">

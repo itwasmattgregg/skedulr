@@ -7,7 +7,12 @@ import type { Enrollment, Offering, SchedulingWeek } from "@/lib/types";
 export default function RosterPage() {
   const [week, setWeek] = useState<SchedulingWeek | null>(null);
   const [offerings, setOfferings] = useState<Offering[]>([]);
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [uniqueByOffering, setUniqueByOffering] = useState<
+    Record<string, number>
+  >({});
+  const [peakByOffering, setPeakByOffering] = useState<Record<string, number>>(
+    {},
+  );
   const [selected, setSelected] = useState<string>("");
   const [names, setNames] = useState<string[]>([]);
 
@@ -46,13 +51,37 @@ export default function RosterPage() {
       if (w) {
         const { data: enrollments } = await supabase
           .from("enrollments")
-          .select("offering_id")
+          .select("offering_id, student_id, day_of_week, time_block_id")
           .eq("week_id", w.id);
-        const c: Record<string, number> = {};
-        for (const e of (enrollments as Pick<Enrollment, "offering_id">[]) || []) {
-          c[e.offering_id] = (c[e.offering_id] || 0) + 1;
+
+        const uniqueStudents: Record<string, Set<string>> = {};
+        const slotCounts: Record<string, Record<string, number>> = {};
+
+        for (const e of (enrollments as Pick<
+          Enrollment,
+          "offering_id" | "student_id" | "day_of_week" | "time_block_id"
+        >[]) || []) {
+          if (!uniqueStudents[e.offering_id]) {
+            uniqueStudents[e.offering_id] = new Set();
+          }
+          uniqueStudents[e.offering_id].add(e.student_id);
+
+          const slot = `${e.day_of_week}:${e.time_block_id}`;
+          if (!slotCounts[e.offering_id]) slotCounts[e.offering_id] = {};
+          slotCounts[e.offering_id][slot] =
+            (slotCounts[e.offering_id][slot] || 0) + 1;
         }
-        setCounts(c);
+
+        const unique: Record<string, number> = {};
+        const peak: Record<string, number> = {};
+        for (const [offeringId, students] of Object.entries(uniqueStudents)) {
+          unique[offeringId] = students.size;
+        }
+        for (const [offeringId, slots] of Object.entries(slotCounts)) {
+          peak[offeringId] = Math.max(0, ...Object.values(slots));
+        }
+        setUniqueByOffering(unique);
+        setPeakByOffering(peak);
       }
     }
     load();
@@ -109,7 +138,8 @@ export default function RosterPage() {
         >
           {offerings.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.title} ({counts[o.id] || 0}/{o.capacity})
+              {o.title} · {uniqueByOffering[o.id] || 0} students · peak{" "}
+              {peakByOffering[o.id] || 0}/{o.capacity} per block
             </option>
           ))}
         </select>
