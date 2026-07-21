@@ -3,14 +3,22 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { DEMO_SCHOOL_CODE, DEMO_STUDENTS } from "@/lib/demo-accounts";
 
 export default function StudentLoginPage() {
   const router = useRouter();
-  const [schoolCode, setSchoolCode] = useState("DEMO");
+  const [schoolCode, setSchoolCode] = useState(DEMO_SCHOOL_CODE);
   const [loginCode, setLoginCode] = useState("");
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  function fillDemo(account: (typeof DEMO_STUDENTS)[number]) {
+    setSchoolCode(account.schoolCode);
+    setLoginCode(account.loginCode);
+    setPin(account.pin);
+    setError(null);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -94,6 +102,28 @@ export default function StudentLoginPage() {
             {loading ? "Signing in…" : "Start scheduling"}
           </button>
         </form>
+
+        <div className="mt-8 border-t border-[var(--line)] pt-6">
+          <p className="text-sm font-medium text-[var(--ink)]">
+            Try a demo student
+          </p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Click a name to fill the form, then sign in.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+            {DEMO_STUDENTS.map((account) => (
+              <li key={account.loginCode}>
+                <button
+                  type="button"
+                  onClick={() => fillDemo(account)}
+                  className="text-sm font-medium text-[var(--brand)] underline-offset-2 hover:underline"
+                >
+                  {account.label} ({account.loginCode})
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
           Staff?{" "}
