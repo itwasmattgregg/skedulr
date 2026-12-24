@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LandingWeek } from "@/components/LandingWeek";
 
 const title = "Skedulr — Kids pick their week. Seats update live.";
 const description =
@@ -37,57 +38,207 @@ export const metadata: Metadata = {
   },
 };
 
+const OFFERINGS = [
+  "Maker Lab",
+  "Story Workshop",
+  "Outdoor Science",
+  "Math Studio",
+  "Art Atelier",
+  "Music Ensemble",
+  "Quiet Study",
+  "Movement & Play",
+  "Community Circle",
+];
+
+function SignInActions({ tone = "light" }: { tone?: "light" | "dark" }) {
+  return (
+    <div className={`landing-actions ${tone === "dark" ? "is-dark" : ""}`}>
+      <Link href="/student-login" className="landing-btn landing-btn-primary">
+        Student sign in
+      </Link>
+      <Link href="/login" className="landing-btn landing-btn-secondary">
+        Staff sign in
+      </Link>
+    </div>
+  );
+}
+
+function DemoNote({ tone = "light" }: { tone?: "light" | "dark" }) {
+  return (
+    <p className={`landing-demo ${tone === "dark" ? "is-dark" : ""}`}>
+      This is a demo only. If you&apos;re interested in having me build
+      something like this for you, please{" "}
+      <a
+        href="https://www.codegregg.com/#contact"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        reach out here
+      </a>
+      .
+    </p>
+  );
+}
+
 export default function HomePage() {
   return (
-    <main className="relative flex min-h-full flex-1 flex-col overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230f6b5c' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")",
-        }}
-      />
+    <main className="landing">
+      <a className="landing-skip" href="#week">
+        Skip to the week
+      </a>
 
-      <div className="relative z-10 flex flex-1 flex-col justify-center px-8 py-16 md:px-16 lg:px-24">
-        <p className="font-display text-6xl tracking-tight text-[var(--brand)] md:text-8xl">
+      <header className="landing-nav">
+        <Link href="/" className="landing-mark">
           Skedulr
-        </p>
-        <h1 className="mt-4 max-w-xl text-2xl font-semibold text-[var(--ink)] md:text-3xl">
-          Kids pick their week. Seats update live.
-        </h1>
-        <p className="mt-3 max-w-lg text-lg text-[var(--muted)]">
-          Built for schools where students build their own schedule on iPads —
-          block by block, with real capacity and flexible school rules.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link
-            href="/student-login"
-            className="rounded-xl bg-[var(--accent)] px-6 py-3.5 text-base font-semibold text-[var(--ink)] shadow-sm transition hover:brightness-95"
-          >
-            Student sign in
-          </Link>
-          <Link
-            href="/login"
-            className="rounded-xl border border-[var(--line)] bg-white/80 px-6 py-3.5 text-base font-semibold text-[var(--ink)] backdrop-blur transition hover:bg-white"
-          >
-            Staff sign in
-          </Link>
+        </Link>
+        <nav aria-label="Sign in">
+          <Link href="/student-login">Student sign in</Link>
+          <Link href="/login">Staff sign in</Link>
+        </nav>
+      </header>
+
+      <section className="landing-hero">
+        <div className="landing-hero-copy">
+          <p className="landing-kicker">
+            <span className="landing-live" aria-hidden />
+            iPad scheduling for flexible schools
+          </p>
+          <h1>
+            <span>Kids pick their week.</span>
+            <span>Seats update live.</span>
+          </h1>
+          <p className="landing-lead">
+            Built for schools where students build their own schedule on iPads —
+            block by block, with real capacity and flexible school rules.
+          </p>
+          <SignInActions />
+          <DemoNote />
         </div>
-        <p className="mt-8 max-w-lg text-sm leading-relaxed text-[var(--muted)]">
-          This is a demo only. If you&apos;re interested in having me build
-          something like this for you, please{" "}
-          <a
-            href="https://www.codegregg.com/#contact"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-[var(--brand)] underline-offset-2 hover:underline"
-          >
-            reach out here
-          </a>
-          .
-        </p>
+        <div id="week">
+          <LandingWeek />
+        </div>
+      </section>
+
+      <div className="landing-marquee" aria-hidden>
+        <div className="landing-marquee-track">
+          {[0, 1].map((copy) => (
+            <p key={copy}>
+              {OFFERINGS.map((name) => (
+                <span key={`${copy}-${name}`}>{name}</span>
+              ))}
+            </p>
+          ))}
+        </div>
       </div>
+
+      <section className="landing-flow" aria-labelledby="flow-heading">
+        <div className="landing-section-head">
+          <p className="landing-kicker">The open week</p>
+          <h2 id="flow-heading">Four moves. Then the seats go live.</h2>
+        </div>
+        <ol className="landing-steps">
+          <li>
+            <span>01</span>
+            <h3>The school sets the blocks</h3>
+            <p>
+              Time blocks define the day — for example six slots, Monday through
+              Friday.
+            </p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Teachers publish offerings</h3>
+            <p>
+              Classes and study hours go up with capacity and meeting patterns,
+              like Maker Lab on Monday, Wednesday, and Friday in Block 1, or Art
+              Atelier on Monday Block 4 and Friday Block 5.
+            </p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>An admin opens the week</h3>
+            <p>
+              Scheduling stays closed until a week is opened. Only then can
+              students claim seats.
+            </p>
+          </li>
+          <li>
+            <span>04</span>
+            <h3>Students fill every block</h3>
+            <p>
+              Each student chooses something for every block. Seats are claimed
+              immediately, released if they change their mind, and the counts
+              stay in sync for everyone else.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section className="landing-roles" aria-labelledby="roles-heading">
+        <div className="landing-section-head">
+          <p className="landing-kicker">Who uses it</p>
+          <h2 id="roles-heading">One week, three jobs.</h2>
+        </div>
+        <div className="landing-role-grid">
+          <article>
+            <p className="landing-role-label">Students</p>
+            <h3>Build the week on an iPad</h3>
+            <p>
+              Sign in with a school code and PIN. Tap a cell, claim a class or
+              study hour, and watch seat counts move as classmates pick.
+            </p>
+          </article>
+          <article>
+            <p className="landing-role-label">Teachers</p>
+            <h3>Publish the catalog</h3>
+            <p>
+              Define classes and study hours, set capacity, and see who enrolled
+              for the open week.
+            </p>
+          </article>
+          <article>
+            <p className="landing-role-label">Admins</p>
+            <h3>Run the calendar</h3>
+            <p>
+              Control time blocks, people, scheduling rules, and when a week
+              opens or closes.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section className="landing-rules" aria-labelledby="rules-heading">
+        <div>
+          <p className="landing-kicker">School rules</p>
+          <h2 id="rules-heading">Freedom, with a fence around it.</h2>
+          <p>
+            Flexible rules keep student choice from becoming chaos: caps on
+            study hours per day and per week, and minimums such as at least one
+            core elective. The demo school uses these limits.
+          </p>
+        </div>
+        <ul>
+          <li>
+            <strong>2</strong>
+            <span>study hours max per day, in the demo</span>
+          </li>
+          <li>
+            <strong>6</strong>
+            <span>study hours max per week, in the demo</span>
+          </li>
+          <li>
+            <strong>1</strong>
+            <span>core elective minimum, in the demo</span>
+          </li>
+        </ul>
+      </section>
+
+      <section className="landing-close">
+        <p className="font-display landing-close-mark">Skedulr</p>
+        <h2>Kids pick their week. Seats update live.</h2>
+        <SignInActions tone="dark" />
+        <DemoNote tone="dark" />
+      </section>
     </main>
   );
 }
